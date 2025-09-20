@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <title>Percentový detektív</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; background: #f9f9f9; }
+    #quiz-box { background: white; padding: 20px; border-radius: 10px; max-width: 700px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    .question { font-size: 18px; margin-bottom: 20px; }
+    #answer { padding: 8px; font-size: 16px; width: calc(100% - 20px); margin-bottom: 10px; }
+    #submit-btn, #reset-btn, #start-btn { padding: 10px 20px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; background: #eee; cursor: pointer; margin-right: 10px; }
+    #submit-btn:hover, #reset-btn:hover, #start-btn:hover { background: #ddd; }
+    #clue { margin-top: 20px; font-weight: bold; color: #2c3e50; }
+    #profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+    .profile { background: #fafafa; border: 1px solid #ccc; border-radius: 8px; padding: 12px; font-size: 14px; cursor: pointer; transition: 0.3s; }
+    .profile h3 { margin-top: 0; }
+    .profile.checked { background: #ddd; text-decoration: line-through; opacity: 0.6; }
+    #intro { margin-bottom: 20px; }
+    #result { margin-top: 30px; font-size: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="quiz-box">
+    <h1>Percentový detektív</h1>
+    <div id="intro">
+      <p>Šesť vlastníkov firmy EightFinFuture sa stretlo na porade v priestrannej, moderné zariadenej zasadačke. Atmosféra bola napätá – niečo sa stalo s firemnými financiami a každý cítil, že by mohol byť podozrivý.</p>
+      <p>MARTIN: "Chceme expandovať do zahraničia, potrebujeme kapitál!"</p>
+      <p>MICHAL: "Ja chcem najnovší prototyp firemného telefónu."</p>
+      <p>KLÁRA: "Ja by som potrebovala vstupné financie na štart mojej vysnívanej kariéry umelkyne."</p>
+      <p>LESANA: "A ja chcem založiť školu spevu a talentov!"</p>
+      <p>DIONÝZ: "Investície do lezeckých stien a parkov prilákajú viac zákazníkov."</p>
+      <p>ALFRÉD: "Treba myslieť na budúcnosť."</p>
+      <button id="start-btn" onclick="startGame()">Začať pátrať</button>
+    </div>
+
+    <div id="question-container" style="display:none;"></div>
+    <input type="text" id="answer" placeholder="Sem napíš odpoveď" style="display:none;">
+    <button id="submit-btn" onclick="submitAnswer()" style="display:none;">Odoslať</button>
+    <button id="reset-btn" onclick="resetGame()" style="display:none;">Reset</button>
+    <div id="clue"></div>
+    <div id="result"></div>
+
+    <h2 id="profiles-title" style="display:none;">Podozriví</h2>
+    <div id="profiles" style="display:none;">
+      <div class="profile" onclick="toggleCheck(this)"><h3>Martin</h3><p>Farba: červená<br>Číslo: 3<br>Mesto: Žilina<br>Záľuby: cestovanie</p></div>
+      <div class="profile" onclick="toggleCheck(this)"><h3>Michal</h3><p>Farba: modrá<br>Číslo: 8<br>Mesto: Bratislava<br>Záľuby: technológie</p></div>
+      <div class="profile" onclick="toggleCheck(this)"><h3>Klára</h3><p>Farba: žltá<br>Číslo: 5<br>Mesto: Košice<br>Záľuby: umenie</p></div>
+      <div class="profile" onclick="toggleCheck(this)"><h3>Lesana</h3><p>Farba: zelená<br>Číslo: 4<br>Mesto: Trnava<br>Záľuby: hudba</p></div>
+      <div class="profile" onclick="toggleCheck(this)"><h3>Dionýz</h3><p>Farba: fialová<br>Číslo: 7<br>Mesto: Nitra<br>Záľuby: šport</p></div>
+      <div class="profile" onclick="toggleCheck(this)"><h3>Alfréd</h3><p>Farba: oranžová<br>Číslo: 9<br>Mesto: Banská Bystrica<br>Záľuby: investovanie</p></div>
+    </div>
+  </div>
+
+  <script>
+    const quiz = [
+      {q: "Tričko stálo 20 €. V akcii je o 15 % lacnejšie. Koľko teraz stojí?", answer: "17 €", clue: "Vinníkova farba nie je žltá."},
+      {q: "Lístok na koncert stojí 40 €. Cenu zvýšili o 10 %. Koľko stojí teraz?", answer: "44 €", clue: "Vinníkovo číslo nie je 5."},
+      {q: "Džús mal cenu 3 €. Väčšie balenie je teraz o 20 % lacnejšie. Koľko stojí?", answer: "2,40 €", clue: "Vinník nebýva v Žiline."},
+      {q: "Menu v reštaurácii stojí 6 €. Študenti majú 25 % zľavu. Koľko zaplatí študent?", answer: "4,50 €", clue: "Vinník nemá rád umenie."},
+      {q: "Auto stálo 24 000 €. Predali ho o 10 % drahšie. Koľko stálo?", answer: "26 400 €", clue: "Vinníkova farba nie je fialová."},
+      {q: "Mesačný nájom bol 400 €. Zvýšil sa o 12 %. Koľko stojí teraz?", answer: "448 €", clue: "Vinníkovo číslo nie je 7."},
+      {q: "Škola mala 200 žiakov. Po zápise pribudlo 15 %. Koľko žiakov má teraz?", answer: "230", clue: "Vinník nebýva v Trnave."},
+      {q: "Počítač stál 1 500 €. V akcii ho zlacnili o 20 %. Koľko stojí teraz?", answer: "1 200 €", clue: "Vinníkova farba nie je zelená."},
+      {q: "Investícia 10 000 € sa zhodnotila o 8 %. Koľko má teraz hodnotu?", answer: "10 800 €", clue: "Vinník nemá rád šport."},
+      {q: "Mobil stál 4 800 €. Ukázalo sa, že to je o 25 % viac než skutočná hodnota. Aká je reálna cena mobilu?", answer: "3 840 €", clue: "Vinník má rád technológie."}
+    ];
+
+    let current = 0;
+
+    function startGame() {
+      document.getElementById('intro').style.display = 'none';
+      document.getElementById('question-container').style.display = 'block';
+      document.getElementById('answer').style.display = 'block';
+      document.getElementById('submit-btn').style.display = 'inline-block';
+      document.getElementById('reset-btn').style.display = 'inline-block';
+      document.getElementById('profiles-title').style.display = 'block';
+      document.getElementById('profiles').style.display = 'grid';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      if (current < quiz.length) {
+        document.getElementById("clue").innerText = "";
+        document.getElementById("answer").value = "";
+        document.getElementById("question-container").innerText = quiz[current].q;
+      } else {
+        document.getElementById("question-container").innerText = "Vyšetrovanie ukončené!";
+        document.getElementById("clue").innerText = "Všetky indície ukazujú na: Michala!";
+      }
+    }
+
+    function submitAnswer() {
+      const userAns = document.getElementById("answer").value.trim();
+      if(userAns === quiz[current].answer) {
+        document.getElementById("clue").innerText = "Indícia: " + quiz[current].clue;
+        current++;
+        setTimeout(showQuestion, 1500);
+      } else {
+        document.getElementById("clue").innerText = "Nesprávna odpoveď, skús znovu.";
+      }
+    }
+
+    function toggleCheck(el) {
+      el.classList.toggle("checked");
+    }
+
+    function resetGame() {
+      current = 0;
+      document.querySelectorAll('.profile').forEach(el => el.classList.remove('checked'));
+      document.getElementById("clue").innerText = "";
+      document.getElementById("answer").value = "";
+      showQuestion();
+    }
+  </script>
+</body>
+</html>
